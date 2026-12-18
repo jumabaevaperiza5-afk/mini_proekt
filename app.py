@@ -2,18 +2,19 @@ import os
 import sqlite3
 import uuid
 
-from flask import Flask, redirect, render_template, request, url_for
+from flask import Flask, redirect, render_template, request, send_from_directory, url_for
 from werkzeug.utils import secure_filename
 
 
 BASE_DIR = os.path.abspath(os.path.dirname(__file__))
-DATABASE = os.path.join(BASE_DIR, 'my_db.db')
-UPLOAD_FOLDER = os.path.join(BASE_DIR, 'static', 'uploads')
+DATABASE = os.getenv('DATABASE_PATH', os.path.join(BASE_DIR, 'my_db.db'))
+UPLOAD_FOLDER = os.getenv('UPLOAD_FOLDER', os.path.join(BASE_DIR, 'static', 'uploads'))
 ALLOWED_EXTENSIONS = {'png', 'jpg', 'jpeg', 'gif', 'webp'}
 
 app = Flask(__name__)
 app.config['UPLOAD_FOLDER'] = UPLOAD_FOLDER
 
+os.makedirs(os.path.dirname(DATABASE) or BASE_DIR, exist_ok=True)
 os.makedirs(UPLOAD_FOLDER, exist_ok=True)
 
 
@@ -49,6 +50,11 @@ with connect_db() as db:
         FOREIGN KEY (product_id) REFERENCES products(id)
     )
     ''')
+
+
+@app.route('/uploads/<path:filename>')
+def uploaded_file(filename):
+    return send_from_directory(app.config['UPLOAD_FOLDER'], filename)
 
 
 @app.route('/')
@@ -129,4 +135,5 @@ def add_product():
 
 
 if __name__ == '__main__':
-    app.run(debug=True)
+    port = int(os.getenv('PORT', '5000'))
+    app.run(host='0.0.0.0', port=port)

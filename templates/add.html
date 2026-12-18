@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mahsulot qo'shish</title>
+    <style>
+        :root { --ink:#24213a; --muted:#746f86; --line:#dcd9ec; --pink:#ec4899; --blue:#2563eb; }
+        * { box-sizing:border-box; }
+        body {
+            margin:0; min-height:100vh; display:grid; place-items:center;
+            padding:32px 16px; font-family:Inter,Segoe UI,Arial,sans-serif; color:var(--ink);
+            background:
+                radial-gradient(circle at 12% 18%,rgba(236,72,153,.24),transparent 31%),
+                radial-gradient(circle at 88% 82%,rgba(37,99,235,.22),transparent 33%),
+                linear-gradient(135deg,#fff7fb 0%,#eef5ff 52%,#f7f3ff 100%);
+        }
+        .card { width:min(680px,100%); padding:34px; border:1px solid rgba(255,255,255,.95); border-radius:24px; background:rgba(255,255,255,.92); box-shadow:0 22px 64px rgba(76,92,155,.18); backdrop-filter:blur(12px); }
+        h1 { margin:0 0 6px; font-size:clamp(26px,5vw,36px); letter-spacing:-.04em; }
+        .subtitle { margin:0 0 28px; color:var(--muted); }
+        .grid { display:grid; grid-template-columns:1fr 180px; gap:18px; }
+        label { display:block; margin-bottom:8px; font-size:14px; font-weight:700; }
+        input[type="text"], input[type="number"] { width:100%; height:48px; padding:0 14px; border:1px solid var(--line); border-radius:12px; outline:none; background:#fff; color:var(--ink); font:inherit; transition:.2s; }
+        input[type="text"]:focus, input[type="number"]:focus { border-color:var(--pink); box-shadow:0 0 0 4px rgba(236,72,153,.12); }
+        .field { margin-bottom:18px; }
+        .upload { position:relative; min-height:220px; display:grid; place-items:center; margin:4px 0 22px; overflow:hidden; border:2px dashed #c9bde2; border-radius:18px; background:linear-gradient(135deg,#fff8fc,#f3f7ff); cursor:pointer; text-align:center; transition:.2s; }
+        .upload:hover { border-color:var(--pink); background:linear-gradient(135deg,#fff0f7,#edf4ff); transform:translateY(-1px); }
+        .upload input { position:absolute; width:1px; height:1px; opacity:0; }
+        .upload-copy { padding:24px; pointer-events:none; }
+        .upload-icon { width:56px; height:56px; display:grid; place-items:center; margin:0 auto 14px; border-radius:50%; background:linear-gradient(135deg,#fde2f1,#dfeaff); color:var(--pink); font-size:28px; }
+        .upload strong { display:block; margin-bottom:6px; }
+        .upload span { color:var(--muted); font-size:13px; }
+        .preview { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; display:none; }
+        .preview.visible { display:block; }
+        button { width:100%; height:52px; border:0; border-radius:12px; background:linear-gradient(135deg,var(--pink),var(--blue)); color:white; font-size:16px; font-weight:800; cursor:pointer; box-shadow:0 10px 24px rgba(37,99,235,.22); transition:.2s; }
+        button:hover { transform:translateY(-2px); box-shadow:0 14px 28px rgba(236,72,153,.24); }
+        button:active { transform:translateY(0); }
+        @media (max-width:560px) { .card { padding:24px 18px; border-radius:18px; } .grid { grid-template-columns:1fr; gap:0; } }
+    </style>
+</head>
+<body>
+    <main class="card">
+        <h1>Yangi mahsulot</h1>
+        <p class="subtitle">Mahsulot ma'lumotlari va rasmini qo'shing.</p>
+
+        <form action="{{ url_for('add_product') }}" method="post" enctype="multipart/form-data">
+            <div class="grid">
+                <div class="field">
+                    <label for="name">Mahsulot nomi</label>
+                    <input id="name" name="name" type="text" placeholder="Masalan: Kamera" required>
+                </div>
+                <div class="field">
+                    <label for="price">Narxi</label>
+                    <input id="price" name="price" type="number" min="0" placeholder="0" required>
+                </div>
+            </div>
+
+            <div class="field">
+                <label for="desc">Ta'rif</label>
+                <input id="desc" name="desc" type="text" placeholder="Mahsulot haqida qisqacha..." required>
+            </div>
+
+            <label for="image">Mahsulot rasmi</label>
+            <label class="upload" for="image">
+                <input id="image" name="image" type="file" accept="image/*" required>
+                <img class="preview" id="preview" alt="Tanlangan rasm">
+                <div class="upload-copy" id="uploadCopy">
+                    <div class="upload-icon">+</div>
+                    <strong>Rasmni tanlash</strong>
+                    <span>PNG, JPG yoki boshqa rasm formatlari</span>
+                </div>
+            </label>
+
+            <button type="submit">Mahsulotni qo'shish</button>
+        </form>
+    </main>
+
+    <script>
+        const imageInput = document.getElementById('image');
+        const preview = document.getElementById('preview');
+        const uploadCopy = document.getElementById('uploadCopy');
+
+        imageInput.addEventListener('change', function () {
+            const file = this.files[0];
+            if (!file) return;
+
+            preview.src = URL.createObjectURL(file);
+            preview.classList.add('visible');
+            uploadCopy.style.display = 'none';
+        });
+    </script>
+</body>
+</html>

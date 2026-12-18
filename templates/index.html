@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mahsulotlar</title>
+    <style>
+        :root {
+            --ink: #24213a;
+            --muted: #746f86;
+            --pink: #ec4899;
+            --blue: #2563eb;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            font-family: Inter, Segoe UI, Arial, sans-serif;
+            color: var(--ink);
+            background:
+                radial-gradient(circle at 10% 10%, rgba(236, 72, 153, 0.24), transparent 29%),
+                radial-gradient(circle at 88% 18%, rgba(37, 99, 235, 0.20), transparent 30%),
+                linear-gradient(135deg, #fff7fb 0%, #eef5ff 52%, #f7f3ff 100%);
+        }
+
+        .shell { width: min(1120px, calc(100% - 32px)); margin: 0 auto; }
+
+        header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            padding: 28px 0;
+        }
+
+        h1 { margin: 0; font-size: clamp(28px, 5vw, 42px); letter-spacing: -0.04em; }
+
+        .add-button {
+            flex: 0 0 auto;
+            padding: 13px 18px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, var(--pink), var(--blue));
+            color: white;
+            text-decoration: none;
+            font-weight: 800;
+            box-shadow: 0 10px 24px rgba(37, 99, 235, 0.20);
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+            gap: 22px;
+            padding-bottom: 40px;
+        }
+
+        .card {
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.9);
+            border-radius: 18px;
+            background: rgba(255, 255, 255, 0.96);
+            box-shadow: 0 14px 38px rgba(54, 73, 110, 0.12);
+        }
+
+        .card img {
+            width: 100%;
+            height: 220px;
+            display: block;
+            object-fit: cover;
+            background: linear-gradient(135deg, #fff1f7, #edf4ff);
+        }
+
+        .card-content { padding: 18px; }
+        .card h2 { margin: 0 0 8px; font-size: 20px; }
+        .card p { min-height: 42px; margin: 0 0 14px; color: var(--muted); line-height: 1.5; }
+
+        .price {
+            display: inline-block;
+            padding: 8px 10px;
+            border-radius: 9px;
+            background: linear-gradient(135deg, #fde7f2, #e7efff);
+            color: #2855b8;
+            font-weight: 800;
+        }
+
+        .empty {
+            grid-column: 1 / -1;
+            padding: 70px 20px;
+            border: 1px dashed #c9bde2;
+            border-radius: 18px;
+            background: linear-gradient(135deg, rgba(255,247,251,.88), rgba(238,245,255,.88));
+            text-align: center;
+        }
+
+        .empty p { color: var(--muted); }
+
+        .actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding-top: 14px;
+            border-top: 1px solid #eeeaf4;
+        }
+
+        .like-button {
+            border: 0;
+            border-radius: 999px;
+            padding: 9px 12px;
+            background: #fff0f7;
+            color: #d9468b;
+            font: inherit;
+            font-weight: 800;
+            cursor: pointer;
+        }
+
+        .like-button:hover { background: #fde2ef; }
+
+        .comment-count { color: var(--muted); font-size: 13px; }
+
+        .comments { margin-top: 14px; }
+
+        .comments-list {
+            max-height: 150px;
+            overflow-y: auto;
+            margin-bottom: 10px;
+        }
+
+        .comment {
+            margin: 6px 0;
+            padding: 8px 10px;
+            border-radius: 10px;
+            background: #f8f5fb;
+            color: #514c61;
+            font-size: 13px;
+            line-height: 1.35;
+        }
+
+        .comment-form { display: flex; gap: 8px; }
+
+        .comment-form input {
+            min-width: 0;
+            flex: 1;
+            height: 38px;
+            border: 1px solid #e4dfec;
+            border-radius: 10px;
+            padding: 0 10px;
+            outline: none;
+            font: inherit;
+        }
+
+        .comment-form input:focus { border-color: var(--pink); }
+
+        .comment-form button {
+            height: 38px;
+            border: 0;
+            border-radius: 10px;
+            padding: 0 11px;
+            background: var(--pink);
+            color: white;
+            font-weight: 800;
+            cursor: pointer;
+        }
+
+        @media (max-width: 560px) {
+            header { align-items: flex-start; }
+            .add-button { padding: 11px 12px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="shell">
+        <header>
+            <h1>Mahsulotlar</h1>
+            <a class="add-button" href="{{ url_for('add_product') }}">+ Mahsulot qo'shish</a>
+        </header>
+
+        <main class="grid">
+            {% if products %}
+                {% for product in products %}
+                    <article class="card">
+                        <img src="{{ url_for('static', filename='uploads/' ~ product['image']) }}" alt="{{ product['name'] }}">
+                        <div class="card-content">
+                            <h2>{{ product['name'] }}</h2>
+                            <p>{{ product['desc'] }}</p>
+                            <span class="price">{{ product['price'] }} so'm</span>
+
+                            <div class="actions">
+                                <form action="{{ url_for('like_product', product_id=product['id']) }}" method="post">
+                                    <button class="like-button" type="submit">♥ {{ product['likes'] }}</button>
+                                </form>
+                                <span class="comment-count">{{ product['comment_count'] }} izoh</span>
+                            </div>
+
+                            <div class="comments">
+                                <div class="comments-list">
+                                    {% for comment in comments[product['id']] %}
+                                        <div class="comment">{{ comment['text'] }}</div>
+                                    {% else %}
+                                        <div class="comment">Hali izoh yo'q</div>
+                                    {% endfor %}
+                                </div>
+                                <form class="comment-form" action="{{ url_for('add_comment', product_id=product['id']) }}" method="post">
+                                    <input name="comment" type="text" maxlength="500" placeholder="Izoh yozing..." required>
+                                    <button type="submit">Yuborish</button>
+                                </form>
+                            </div>
+                        </div>
+                    </article>
+                {% endfor %}
+            {% else %}
+                <div class="empty">
+                    <h2>Hali mahsulot qo'shilmagan</h2>
+                    <p>Birinchi mahsulot va uning rasmini qo'shing.</p>
+                </div>
+            {% endif %}
+        </main>
+    </div>
+</body>
+</html>
